@@ -13,6 +13,9 @@ import { useHomeSummary } from '@/features/home/api'
 import { useActiveMission } from '@/features/mission/api'
 import { colors } from '@/theme'
 
+/** 진행중 배너(높이 약 56 + 화면 아래에서 24)에 가리지 않도록 스크롤 끝에 두는 여백 */
+const BANNER_SPACE = 104
+
 /** Figma: 홈 */
 export default function HomeScreen() {
   const router = useRouter()
@@ -23,8 +26,16 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-white">
-      {/* Figma 주석: "홈화면 스크롤 없음" */}
-      <View className="flex-1">
+      {/*
+        Figma 주석은 "홈화면 스크롤 없음" 이지만, 지난 낭만들 카드(사진 299)까지 넣으면 작은 기기에서 아래가 잘려서
+        세로 스크롤을 둔다. 큰 기기에서는 내용이 화면에 다 들어가 스크롤되지 않는다.
+        진행중 배너가 떠 있으면 마지막 내용이 배너에 가리지 않게 그만큼 아래 여백을 더 준다.
+      */}
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: activeMission ? BANNER_SPACE : 24 }}
+      >
         {/* 인사 + 기록 일수 */}
         <View className="flex-row items-start justify-between px-5 pt-3.5">
           <View>
@@ -110,7 +121,7 @@ export default function HomeScreen() {
             )}
           </>
         )}
-      </View>
+      </ScrollView>
 
       {activeMission ? (
         <View className="absolute bottom-6 w-full items-center px-5" pointerEvents="box-none">
