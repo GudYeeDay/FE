@@ -5,7 +5,7 @@ import type { ApiResponse, AuthSession } from '@/api/types'
 
 const REMOTE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ??
-  'https://api.localy-maker.shop'
+  'https://api.gudyee.shop'
 
 const ACCESS_KEY = 'gyd.accessToken'
 const REFRESH_KEY = 'gyd.refreshToken'
