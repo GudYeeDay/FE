@@ -7,6 +7,7 @@ import * as AppleAuthentication from 'expo-apple-authentication'
 import { errorText } from '@/api/http'
 import { ChevronRightIcon } from '@/components/icons'
 import { AccountDialog, type AccountAction } from '@/components/my/AccountDialog'
+import { AvatarInitial } from '@/components/ui/AvatarInitial'
 import { useSession } from '@/features/auth/session'
 import { useArchive } from '@/features/archive/api'
 import { useMyProfile, useWithdraw } from '@/features/my/api'
@@ -90,11 +91,7 @@ export default function MyScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-white">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-8">
         <View className="flex-row items-center">
-          <View className="h-12 w-12 items-center justify-center rounded-full border border-ink">
-            <Text className="font-en-medium text-en-16 text-ink">
-              {name.charAt(0).toUpperCase()}
-            </Text>
-          </View>
+          <AvatarInitial name={name} size={48} />
           <View className="ml-3">
             <Text className="font-ko-bold text-ko-20 text-ink">{name}</Text>
             <Text className="mt-0.5 font-ko text-ko-12 text-ink-soft">굳이 시작한 지 {profile?.date ?? 1}일째</Text>

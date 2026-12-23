@@ -1,8 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
 import { BookmarkFilledIcon, RefreshIcon } from '@/components/icons'
+import { Header } from '@/components/navigation/Header'
+import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Toast } from '@/components/ui/Toast'
 import { errorText } from '@/api/http'
@@ -29,11 +32,12 @@ const CARD_AREA_HEIGHT = 330
  * 미션 추천 흐름 (Figma 미션 추천 8개 프레임 + 프로토타입 연결)
  * 1. fan: "미션을 선택해보세요" + 작은 카드 3장이 한 장씩 들어와 부채꼴로 펼쳐짐
  * 2. focus: 카드를 누르면 그 카드가 큰 카드로 가운데 오고, 좌우로 넘기며 고름. "다른 미션 보기" 노출
- * 3. 시작하기 → 시작 확인 / 이미 진행 중이면 시작 불가 모달
+ * 3. 시작하기 → 미션 상세(전체 제목·설명) → 확인 후 시작 / 이미 진행 중이면 시작 불가 모달
  */
 type Step =
   | { type: 'fan' }
   | { type: 'focus'; index: number }
+  | { type: 'detail'; mission: Mission; focusIndex: number }
   | { type: 'blocked' }
   | { type: 'started'; mission: Mission }
 
@@ -68,6 +72,14 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
     setStep({ type: 'fan' })
     setToastKey(null)
     onClose()
+  }
+
+  const openDetail = (mission: Mission) => {
+    const focusIndex = Math.max(
+      0,
+      (missions ?? []).findIndex((m) => m.id === mission.id),
+    )
+    setStep({ type: 'detail', mission, focusIndex })
   }
 
   const start = (mission: Mission) => {
@@ -117,6 +129,35 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
         onRequestClose={close}
       >
         <MissionStarted title={step.mission.title} onGoHome={close} />
+      </Modal>
+    )
+  }
+
+  // 카드의 잘린 설명을 모두 읽고, 여기서 시작을 확정한다
+  if (step.type === 'detail') {
+    return (
+      <Modal
+        visible={visible}
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => setStep({ type: 'focus', index: step.focusIndex })}
+      >
+        <SafeAreaView className="flex-1 bg-white">
+          <Header
+            title="미션 상세"
+            align="center"
+            onBack={() => setStep({ type: 'focus', index: step.focusIndex })}
+          />
+          <View className="flex-1 px-5 pt-6">
+            <Text className="font-ko-bold text-ko-20 text-ink">{step.mission.title}</Text>
+            <Text className="mt-4 font-en text-en-14 text-[#AFAFAF]">{step.mission.description}</Text>
+          </View>
+          <View className="items-center px-[30px] pb-[38px]">
+            <Button disabled={startMission.isPending} onPress={() => start(step.mission)}>
+              이 미션으로 시작하기
+            </Button>
+          </View>
+        </SafeAreaView>
       </Modal>
     )
   }
@@ -183,7 +224,7 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
                   missions={missions}
                   savedIds={savedIds}
                   onToggleSaved={toggleSaved}
-                  onStart={start}
+                  onStart={openDetail}
                   initialIndex={step.index}
                 />
               )}

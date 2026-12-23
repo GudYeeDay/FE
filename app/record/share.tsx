@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Alert, Image, Text, View } from 'react-native'
+import { Alert, Image, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
@@ -69,10 +69,16 @@ export default function ShareRecordScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-white">
       <Header title="이미지로 저장" align="center" />
 
-      <View className="flex-1 px-5">
-        {/* 캡처되는 영역. 흰 배경을 깔아야 저장된 이미지 모서리가 투명해지지 않는다 */}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="grow px-5 pb-4"
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* 캡처되는 영역. 흰 배경을 깔아야 저장된 이미지 모서리가 투명해지지 않는다.
+            저장 이미지는 각진 사각형이어야 해서 카드에 rounded 를 두지 않는다. */}
         <View ref={cardRef} collapsable={false} className="bg-white">
-          <View className="gap-3 overflow-hidden rounded-2xl border border-line pb-3">
+          <View className="gap-3 overflow-hidden border border-line pb-3">
             <View className="aspect-[3/4] w-full bg-[#F5F5F5]">
               <Image source={record.photo} className="h-full w-full" resizeMode="cover" />
             </View>
@@ -98,7 +104,7 @@ export default function ShareRecordScreen() {
             </View>
           </View>
         </View>
-      </View>
+      </ScrollView>
 
       <View className="px-[30px] pt-3" style={{ paddingBottom: Math.max(bottom, 16) + 2 }}>
         <Button disabled={saving || saved} onPress={save}>

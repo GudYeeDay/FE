@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { File } from 'expo-file-system'
 
 import { apiFetch, useSignedIn } from '@/api/http'
@@ -17,6 +17,13 @@ export const toRecord = (r: CompleteMissionResponse): MissionRecord => ({
   isCover: r.represent === true,
 })
 
+async function fetchDailyFeed(date: string): Promise<MissionRecord[]> {
+  const res = await apiFetch<ApiResponse<CompleteMissionResponse[]>>(
+    `/api/complete/dailyFeed?date=${date}`,
+  )
+  return (res.result ?? []).map(toRecord).sort((a, b) => b.id - a.id)
+}
+
 /** 기록이 바뀌면 함께 다시 불러올 화면들 */
 const RECORD_KEYS = [['feed'], ['home'], ['calendar'], ['profile']] as const
 
@@ -30,12 +37,22 @@ export function useDailyFeed(date: string | undefined) {
   return useQuery({
     queryKey: ['feed', date],
     enabled: signedIn && Boolean(date),
-    queryFn: async () => {
-      const res = await apiFetch<ApiResponse<CompleteMissionResponse[]>>(
-        `/api/complete/dailyFeed?date=${date}`,
-      )
-      return (res.result ?? []).map(toRecord).sort((a, b) => b.id - a.id)
-    },
+    queryFn: () => fetchDailyFeed(date!),
+  })
+}
+
+/**
+ * 여러 날짜의 데일리 피드를 한 번에 불러온다 (캘린더 → 월 피드).
+ * 날짜별 캐시 키는 useDailyFeed 와 같아서 단건 진입과 공유된다.
+ */
+export function useDailyFeeds(dates: string[]) {
+  const signedIn = useSignedIn()
+  return useQueries({
+    queries: dates.map((date) => ({
+      queryKey: ['feed', date] as const,
+      enabled: signedIn && Boolean(date),
+      queryFn: () => fetchDailyFeed(date),
+    })),
   })
 }
 
