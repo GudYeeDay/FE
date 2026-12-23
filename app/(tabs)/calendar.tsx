@@ -72,7 +72,17 @@ export default function CalendarScreen() {
             year={current.year}
             month={current.month}
             recordsByDate={days}
-            onPressDay={(day) => router.push(`/feed/${day.date}`)}
+            onPressDay={(day) =>
+              router.push({
+                pathname: '/feed/[date]',
+                params: {
+                  date: day.date,
+                  from: 'calendar',
+                  year: String(current.year),
+                  month: String(current.month),
+                },
+              })
+            }
             canPrevMonth={index > 0}
             canNextMonth={index < lastIndex}
             onPrevMonth={() => setPickedIndex(Math.max(0, index - 1))}

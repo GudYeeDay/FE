@@ -65,32 +65,38 @@ export default function ArchiveScreen() {
         <View className="flex-1 items-center justify-center pb-24">
           <ActivityIndicator color={colors.ink.faint} />
         </View>
-      ) : items.length === 0 ? (
-        <View className="flex-1 items-center justify-center pb-24">
-          <Text className="font-en-medium text-en-16 text-ink-soft">{EMPTY_MESSAGE[filter]}</Text>
-        </View>
       ) : (
-        <ScrollView contentContainerClassName="px-5 pb-28" showsVerticalScrollIndicator={false}>
-          {items.map((item, index) => (
-            <ArchiveRow
-              key={item.bookmarkId}
-              index={index}
-              item={item}
-              onPress={() =>
-                router.push({
-                  pathname: '/archive/[id]',
-                  params: { id: item.bookmarkId, status: item.status, date: item.date },
-                })
-              }
-              onPressMore={() => setSheetItem(item)}
-            />
-          ))}
+        <ScrollView
+          contentContainerClassName={`px-5 pb-28 ${items.length === 0 ? 'flex-grow justify-center' : ''}`}
+          showsVerticalScrollIndicator={false}
+        >
+          {items.length === 0 ? (
+            <Text className="mb-8 text-center font-en-medium text-en-16 text-ink-soft">
+              {EMPTY_MESSAGE[filter]}
+            </Text>
+          ) : (
+            items.map((item, index) => (
+              <ArchiveRow
+                key={item.bookmarkId}
+                index={index}
+                item={item}
+                onPress={() =>
+                  router.push({
+                    pathname: '/archive/[id]',
+                    params: { id: item.bookmarkId, status: item.status, date: item.date },
+                  })
+                }
+                onPressMore={() => setSheetItem(item)}
+              />
+            ))
+          )}
+          {/* 빈 상태에서도 커스텀 미션을 추가할 수 있어야 한다 */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="커스텀 미션 추가"
             hitSlop={10}
             onPress={() => router.push('/mission/new')}
-            className="mt-5 self-start active:opacity-60"
+            className={`self-start active:opacity-60 ${items.length === 0 ? 'self-center' : 'mt-5'}`}
           >
             <PlusLineIcon width={24} height={24} color={colors.ink.soft} />
           </Pressable>

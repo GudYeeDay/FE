@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Pressable, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -7,6 +7,12 @@ import * as ImagePicker from 'expo-image-picker'
 import { Button, Header } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
 import { LocationIcon, PlusLineIcon, TitleBarIcon } from '@/components/icons'
+import {
+  PHOTO_FRAME_HEIGHT,
+  PHOTO_FRAME_WIDTH,
+  PhotoCropFrame,
+  type PhotoCropHandle,
+} from '@/components/record/PhotoCropFrame'
 import { LocationSheet } from '@/components/record/LocationSheet'
 import { errorText } from '@/api/http'
 import { useActiveMission } from '@/features/mission/api'
@@ -17,6 +23,8 @@ import { colors } from '@/theme'
 
 /** 서버 제한은 500자. Figma 기준 300자로 둔다 */
 const BODY_MAX = 300
+
+type PickedWithSize = PickedPhoto & { width?: number; height?: number }
 
 /**
  * Figma: 미션 완료 기록 (빈 상태 / 사진 있음 / 활성), 수정.
@@ -71,42 +79,54 @@ function RecordForm({
   const router = useRouter()
   const create = useCreateRecord()
   const update = useUpdateRecord()
+  const cropRef = useRef<PhotoCropHandle | null>(null)
 
   /** 새로 고른 사진. 수정할 때 안 바꾸면 기존 사진을 보여준다 */
-  const [picked, setPicked] = useState<PickedPhoto | null>(null)
+  const [picked, setPicked] = useState<PickedWithSize | null>(null)
   const [body, setBody] = useState(editing?.body ?? '')
   const [place, setPlace] = useState(editing?.place ?? '')
   const [locationOpen, setLocationOpen] = useState(false)
 
   // Figma 주석: 미션 정보와 날짜는 자동으로 불러온다
-  const photo = picked ?? editing?.photo ?? null
+  const existingPhoto = editing?.photo ?? null
   const date = editing?.date ?? todayISO()
   const saving = create.isPending || update.isPending
-  const canSubmit = !!photo && body.trim().length > 0 && !saving
+  const canSubmit = !!(picked || existingPhoto) && body.trim().length > 0 && !saving
 
   const pickPhoto = async () => {
-    // iOS 기본 편집 화면은 정사각형 자르기만 지원해서 편집은 끄고, 3:4 칸에 cover 로 채운다
+    // iOS 기본 편집은 정사각형만 지원해서 끄고, 앱에서 3:4 세로 위치를 고르게 한다
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      quality: 0.8,
+      quality: 1,
     })
     if (!result.canceled) {
       const asset = result.assets[0]
-      setPicked({ uri: asset.uri })
+      setPicked({ uri: asset.uri, width: asset.width, height: asset.height })
     }
   }
 
   const onError = (error: unknown) => Alert.alert('기록을 저장하지 못했어요', errorText(error))
 
-  const submit = () => {
-    const input = { body: body.trim(), place: place.trim(), photo: picked ?? undefined }
+  const submit = async () => {
+    let photoToUpload: PickedPhoto | undefined
+    // 새로 고른 사진만 3:4 로 잘라 올린다. 기존 사진을 유지하면 다시 자르지 않는다
+    if (picked) {
+      try {
+        photoToUpload = cropRef.current ? await cropRef.current.crop() : { uri: picked.uri }
+      } catch {
+        Alert.alert('사진을 자르지 못했어요', '잠시 후 다시 시도해 주세요.')
+        return
+      }
+    }
+
+    const input = { body: body.trim(), place: place.trim(), photo: photoToUpload }
     if (editing) {
       update.mutate({ id: editing.id, input }, { onSuccess: () => router.back(), onError })
       return
     }
-    if (userMissionId === undefined) return
+    if (userMissionId === undefined || !photoToUpload) return
     create.mutate(
-      { userMissionId, input },
+      { userMissionId, input: { ...input, photo: photoToUpload } },
       {
         // Figma 프로토타입: 기록 저장 → 그날의 데일리 피드
         onSuccess: (record) =>
@@ -126,21 +146,47 @@ function RecordForm({
         </Button>
       }
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={photo ? '사진 바꾸기' : '사진 추가'}
-        onPress={pickPhoto}
-        className="h-[273px] w-[205px] items-center justify-center self-center overflow-hidden border border-line active:opacity-80"
-      >
-        {photo ? (
-          <Image source={photo} className="h-full w-full" resizeMode="cover" />
-        ) : (
+      <View className="self-center" style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}>
+        {picked ? (
           <>
+            <PhotoCropFrame
+              key={picked.uri}
+              uri={picked.uri}
+              width={picked.width}
+              height={picked.height}
+              cropRef={cropRef}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="사진 바꾸기"
+              onPress={pickPhoto}
+              hitSlop={6}
+              className="absolute right-2 top-2 rounded-md bg-black/45 px-2 py-1"
+            >
+              <Text className="font-ko text-ko-12 text-white">바꾸기</Text>
+            </Pressable>
+          </>
+        ) : existingPhoto ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="사진 바꾸기"
+            onPress={pickPhoto}
+            className="h-full w-full overflow-hidden border border-line active:opacity-80"
+          >
+            <Image source={existingPhoto} className="h-full w-full" resizeMode="cover" />
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="사진 추가"
+            onPress={pickPhoto}
+            className="h-full w-full items-center justify-center overflow-hidden border border-line active:opacity-80"
+          >
             <PlusLineIcon width={24} height={24} color={colors.ink.faint} />
             <Text className="mt-2.5 font-ko text-ko-12 text-ink-faint">사진 추가</Text>
-          </>
+          </Pressable>
         )}
-      </Pressable>
+      </View>
 
       <View className="mt-[18px] h-9 flex-row items-center gap-3 pl-2 pr-4">
         <TitleBarIcon width={2} height={12} />
