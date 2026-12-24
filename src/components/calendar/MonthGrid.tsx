@@ -1,7 +1,7 @@
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
+import { ChevronLeftSmallIcon, ChevronRightIcon } from '@/components/icons'
 import type { CalendarDay } from '@/features/calendar/api'
 import { cn } from '@/lib/cn'
 import { colors } from '@/theme'
@@ -82,7 +82,8 @@ export function MonthGrid({
               onPress={onPrevMonth}
               className={cn('p-1', !canPrevMonth && 'opacity-30')}
             >
-              <ChevronLeftIcon width={24} height={24} color={colors.ink.DEFAULT} />
+              {/* chevron-left 는 경로가 더 커서, 오른쪽과 맞추려면 small 을 쓴다 */}
+              <ChevronLeftSmallIcon width={24} height={24} color={colors.ink.DEFAULT} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
