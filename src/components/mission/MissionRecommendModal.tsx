@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
-import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Modal, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { BookmarkFilledIcon, RefreshIcon } from '@/components/icons'
 import { Header } from '@/components/navigation/Header'
 import { Button } from '@/components/ui/Button'

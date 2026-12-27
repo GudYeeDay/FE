@@ -1,6 +1,7 @@
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { Image, Pressable, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 
+import { Text } from '@/components/ui/Text'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
 import type { CalendarDay } from '@/features/calendar/api'
 import { cn } from '@/lib/cn'

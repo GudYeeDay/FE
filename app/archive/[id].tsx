@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Modal, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { errorText } from '@/api/http'
 import { Button, Header } from '@/components'
 import { DeleteArchiveDialog } from '@/components/archive/DeleteArchiveDialog'

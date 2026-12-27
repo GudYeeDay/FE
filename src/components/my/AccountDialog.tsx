@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Modal, Pressable, Text, View } from 'react-native'
+import { Modal, Pressable, View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { Dialog } from '@/components/ui/Dialog'
 
 export type AccountAction = 'logout' | 'withdraw'

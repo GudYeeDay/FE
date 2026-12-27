@@ -1,6 +1,7 @@
-import { Image, Pressable, ScrollView, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 
+import { Text } from '@/components/ui/Text'
 import { PlusIcon } from '@/components/icons'
 import type { WeekDay } from '@/features/home/api'
 import { cn } from '@/lib/cn'

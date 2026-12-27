@@ -1,5 +1,6 @@
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { MoreVerticalIcon } from '@/components/icons'
 import type { ArchiveItem } from '@/features/mission/types'
 import { cn } from '@/lib/cn'

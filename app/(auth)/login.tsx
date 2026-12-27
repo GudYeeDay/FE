@@ -1,8 +1,9 @@
-import { Alert, Text, View } from 'react-native'
+import { Alert, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import * as AppleAuthentication from 'expo-apple-authentication'
 
+import { Text } from '@/components/ui/Text'
 import { errorText } from '@/api/http'
 import { SocialButton } from '@/components/auth/SocialButton'
 import { AppleIcon, GoogleIcon, LogoIcon } from '@/components/icons'

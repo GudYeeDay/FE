@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import { Text } from '@/components/ui/Text'
 
 const DEFAULT_DURATION_MS = 3000
 

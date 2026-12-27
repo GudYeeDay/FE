@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { Alert, Pressable, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, type Href } from 'expo-router'
 import * as AppleAuthentication from 'expo-apple-authentication'
 
+import { Text } from '@/components/ui/Text'
 import { errorText } from '@/api/http'
 import { ChevronRightIcon } from '@/components/icons'
 import { AccountDialog, type AccountAction } from '@/components/my/AccountDialog'

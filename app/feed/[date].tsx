@@ -4,13 +4,13 @@ import {
   Alert,
   Modal,
   ScrollView,
-  Text,
   View,
   type LayoutChangeEvent,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { errorText, remoteErrorText } from '@/api/http'
 import { Header } from '@/components'
 import { FeedItem, type AnchorRect } from '@/components/record/FeedItem'

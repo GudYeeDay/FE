@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
-import { ActivityIndicator, Alert, Image, Pressable, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 
+import { Text, TextInput } from '@/components/ui/Text'
 import { Button, Header } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
 import { LocationIcon, PlusLineIcon, TitleBarIcon } from '@/components/icons'

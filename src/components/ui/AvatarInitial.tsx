@@ -1,5 +1,6 @@
-import { Platform, Text, View } from 'react-native'
+import { Platform, View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { cn } from '@/lib/cn'
 
 type Props = {

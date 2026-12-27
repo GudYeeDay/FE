@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { Text, TextInput } from '@/components/ui/Text'
 import { colors } from '@/theme'
 
 const PLACE_MAX = 30
