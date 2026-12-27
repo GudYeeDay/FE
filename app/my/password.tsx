@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Alert, Text, View } from 'react-native'
+import { Alert, View } from 'react-native'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { Button, TextField } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
 import { fieldError, rules } from '@/features/auth/validation'

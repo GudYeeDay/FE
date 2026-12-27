@@ -1,7 +1,8 @@
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { Header } from '@/components'
 import { NotificationRow } from '@/components/notification/NotificationRow'
 import { useNotification } from '@/features/notification/api'

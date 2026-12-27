@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Alert, Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, View } from 'react-native'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { Button, Checkbox } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
 import { ChevronRightIcon } from '@/components/icons'

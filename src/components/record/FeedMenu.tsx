@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { Pressable, View, useWindowDimensions } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 
+import { Text } from '@/components/ui/Text'
 import { DownloadIcon, PenSmallIcon, TrashSmallIcon } from '@/components/icons'
 import { colors } from '@/theme'
 import type { AnchorRect } from './FeedItem'

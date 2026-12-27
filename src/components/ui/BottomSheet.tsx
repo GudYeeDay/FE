@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import { Modal, Pressable, Text, View } from 'react-native'
+import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import { Text } from '@/components/ui/Text'
 
 type Props = {
   visible: boolean

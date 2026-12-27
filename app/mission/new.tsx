@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ActivityIndicator, Alert, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
+import { Text, TextInput } from '@/components/ui/Text'
 import { Button } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
 import { ApiError, errorText } from '@/api/http'

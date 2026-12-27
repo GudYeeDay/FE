@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Modal, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { Button, Header } from '@/components'
 import { Dialog } from '@/components/ui/Dialog'
 import { errorText } from '@/api/http'

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { Pressable, Text } from 'react-native'
+import { Pressable } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { cn } from '@/lib/cn'
 
 type Props = {

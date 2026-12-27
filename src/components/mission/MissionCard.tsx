@@ -1,5 +1,6 @@
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { BookmarkFilledIcon, BookmarkIcon } from '@/components/icons'
 import type { Mission } from '@/features/mission/types'
 import { colors } from '@/theme'

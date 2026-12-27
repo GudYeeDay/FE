@@ -1,5 +1,6 @@
-import { Image, Pressable, Text, View } from 'react-native'
+import { Image, Pressable, View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import type { MissionRecord } from '@/features/record/types'
 import { formatDotDate } from '@/lib/date'
 

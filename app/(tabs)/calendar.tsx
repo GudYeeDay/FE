@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { remoteErrorText } from '@/api/http'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
 import { monthsSinceSignup, useCalendar } from '@/features/calendar/api'

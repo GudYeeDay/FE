@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/ui/Text'
 import { CheckCircleIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 

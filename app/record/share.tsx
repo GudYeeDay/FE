@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Alert, Image, ScrollView, Text, View } from 'react-native'
+import { Alert, Image, ScrollView, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { captureRef } from 'react-native-view-shot'
 import * as MediaLibrary from 'expo-media-library'
 
+import { Text } from '@/components/ui/Text'
 import { Button, Header } from '@/components'
 import { CheckCircleLargeIcon } from '@/components/icons'
 import { useRecord } from '@/features/record/api'

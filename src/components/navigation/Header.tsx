@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useRouter } from 'expo-router'
 
+import { Text } from '@/components/ui/Text'
 import { ChevronLeftIcon } from '@/components/icons'
 import { cn } from '@/lib/cn'
 import { colors } from '@/theme'

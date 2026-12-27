@@ -1,6 +1,7 @@
 import { useRef, type ComponentRef } from 'react'
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { Image, Pressable, View, useWindowDimensions } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { CloseCircleIcon, MoreHorizontalIcon, TitleBarIcon } from '@/components/icons'
 import { AvatarInitial } from '@/components/ui/AvatarInitial'
 import type { MissionRecord } from '@/features/record/types'

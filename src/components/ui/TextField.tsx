@@ -1,6 +1,7 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from 'react'
-import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native'
+import { Pressable, View, type TextInputProps } from 'react-native'
 
+import { Text, TextInput } from '@/components/ui/Text'
 import { EyeClosedIcon, EyeIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'

@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 
+import { Text } from '@/components/ui/Text'
 import { TextField } from '@/components/ui/TextField'
 import type { EmailVerification } from '@/features/auth/useEmailVerification'
 import { CODE_LENGTH, fieldError, rules } from '@/features/auth/validation'
