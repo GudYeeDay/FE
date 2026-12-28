@@ -11,8 +11,10 @@ import { LocationIcon, PlusLineIcon, TitleBarIcon } from '@/components/icons'
 import {
   PHOTO_FRAME_HEIGHT,
   PHOTO_FRAME_WIDTH,
+  CropDimOverlay,
   PhotoCropFrame,
   type PhotoCropHandle,
+  type WindowRect,
 } from '@/components/record/PhotoCropFrame'
 import { LocationSheet } from '@/components/record/LocationSheet'
 import { errorText } from '@/api/http'
@@ -85,6 +87,8 @@ function RecordForm({
   const [body, setBody] = useState(editing?.body ?? '')
   const [place, setPlace] = useState(editing?.place ?? '')
   const [locationOpen, setLocationOpen] = useState(false)
+  /** 사진 위치를 조절하는 동안 프레임의 화면 좌표. 있으면 나머지 화면을 어둡게 한다 */
+  const [adjustRect, setAdjustRect] = useState<WindowRect | null>(null)
 
   // Figma 주석: 미션 정보와 날짜는 자동으로 불러온다
   const existingPhoto = editing?.photo ?? null
@@ -139,99 +143,110 @@ function RecordForm({
   }
 
   return (
-    <FormScreen
-      title={editing ? '미션 수정' : '미션 기록'}
-      contentClassName="px-5 pt-1 pb-8"
-      footer={
-        <Button disabled={!canSubmit} onPress={submit}>
-          기록 저장하기
-        </Button>
-      }
-    >
-      <View
-        className="self-center"
-        style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}
+    <View className="flex-1">
+      <FormScreen
+        title={editing ? '미션 수정' : '미션 기록'}
+        contentClassName="px-5 pt-1 pb-8"
+        footer={
+          <Button disabled={!canSubmit} onPress={submit}>
+            기록 저장하기
+          </Button>
+        }
       >
-        {picked ? (
-          <>
-            <PhotoCropFrame key={picked.uri} uri={picked.uri} cropRef={cropRef} />
+        <View
+          className="self-center"
+          style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}
+        >
+          {picked ? (
+            <>
+              <PhotoCropFrame
+                key={picked.uri}
+                uri={picked.uri}
+                cropRef={cropRef}
+                onAdjustingChange={setAdjustRect}
+              />
+              {/* Figma: 조절 중에는 프레임만 보인다 */}
+              {adjustRect ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="사진 바꾸기"
+                  onPress={pickPhoto}
+                  hitSlop={6}
+                  className="absolute right-2 top-2 rounded-md bg-black/45 px-2 py-1"
+                >
+                  <Text className="font-ko text-ko-12 text-white">바꾸기</Text>
+                </Pressable>
+              )}
+            </>
+          ) : existingPhoto ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="사진 바꾸기"
               onPress={pickPhoto}
-              hitSlop={6}
-              className="absolute right-2 top-2 rounded-md bg-black/45 px-2 py-1"
+              className="h-full w-full overflow-hidden border border-line active:opacity-80"
             >
-              <Text className="font-ko text-ko-12 text-white">바꾸기</Text>
+              <Image source={existingPhoto} className="h-full w-full" resizeMode="cover" />
             </Pressable>
-          </>
-        ) : existingPhoto ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="사진 바꾸기"
-            onPress={pickPhoto}
-            className="h-full w-full overflow-hidden border border-line active:opacity-80"
-          >
-            <Image source={existingPhoto} className="h-full w-full" resizeMode="cover" />
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="사진 추가"
-            onPress={pickPhoto}
-            className="h-full w-full items-center justify-center overflow-hidden border border-line active:opacity-80"
-          >
-            <PlusLineIcon width={24} height={24} color={colors.ink.faint} />
-            <Text className="mt-2.5 font-ko text-ko-12 text-ink-faint">사진 추가</Text>
-          </Pressable>
-        )}
-      </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="사진 추가"
+              onPress={pickPhoto}
+              className="h-full w-full items-center justify-center overflow-hidden border border-line active:opacity-80"
+            >
+              <PlusLineIcon width={24} height={24} color={colors.ink.faint} />
+              <Text className="mt-2.5 font-ko text-ko-12 text-ink-faint">사진 추가</Text>
+            </Pressable>
+          )}
+        </View>
 
-      <View className="mt-[18px] h-9 flex-row items-center gap-3 pl-2 pr-4">
-        <TitleBarIcon width={2} height={12} />
-        <Text className="flex-1 font-en text-en-14 text-ink" numberOfLines={1}>
-          {missionTitle}
-        </Text>
-      </View>
+        <View className="mt-[18px] h-9 flex-row items-center gap-3 pl-2 pr-4">
+          <TitleBarIcon width={2} height={12} />
+          <Text className="flex-1 font-en text-en-14 text-ink" numberOfLines={1}>
+            {missionTitle}
+          </Text>
+        </View>
 
-      {/* Figma 주석: 길어지면 밑으로 스크롤 */}
-      <View className="mt-1.5 h-[193px] rounded-lg border border-line px-3 py-2.5">
-        <TextInput
-          className="flex-1 p-0 font-ko text-ko-12 text-ink"
-          placeholder="오늘의 기록을 남겨보세요"
-          placeholderTextColor={colors.ink.faint}
-          maxLength={BODY_MAX}
-          multiline
-          textAlignVertical="top"
-          value={body}
-          onChangeText={setBody}
-          autoCorrect={false}
+        {/* Figma 주석: 길어지면 밑으로 스크롤 */}
+        <View className="mt-1.5 h-[193px] rounded-lg border border-line px-3 py-2.5">
+          <TextInput
+            className="flex-1 p-0 font-ko text-ko-12 text-ink"
+            placeholder="오늘의 기록을 남겨보세요"
+            placeholderTextColor={colors.ink.faint}
+            maxLength={BODY_MAX}
+            multiline
+            textAlignVertical="top"
+            value={body}
+            onChangeText={setBody}
+            autoCorrect={false}
+          />
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={place ? `위치 ${place}, 바꾸기` : '위치 추가'}
+          onPress={() => setLocationOpen(true)}
+          className="mt-4 flex-row items-center gap-2 self-start rounded-lg border border-line p-1 active:opacity-60"
+        >
+          <LocationIcon width={16} height={16} color={place ? colors.ink.soft : colors.ink.faint} />
+          <Text className={`font-ko text-ko-12 ${place ? 'text-ink' : 'text-ink-soft'}`}>
+            {place || '위치 추가'}
+          </Text>
+        </Pressable>
+
+        <Text className="mt-2 font-ko text-ko-12 text-ink-soft">{formatSpacedDate(date)}</Text>
+
+        <LocationSheet
+          visible={locationOpen}
+          initialValue={place}
+          onClose={() => setLocationOpen(false)}
+          onSubmit={(value) => {
+            setPlace(value)
+            setLocationOpen(false)
+          }}
         />
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={place ? `위치 ${place}, 바꾸기` : '위치 추가'}
-        onPress={() => setLocationOpen(true)}
-        className="mt-4 flex-row items-center gap-2 self-start rounded-lg border border-line p-1 active:opacity-60"
-      >
-        <LocationIcon width={16} height={16} color={place ? colors.ink.soft : colors.ink.faint} />
-        <Text className={`font-ko text-ko-12 ${place ? 'text-ink' : 'text-ink-soft'}`}>
-          {place || '위치 추가'}
-        </Text>
-      </Pressable>
-
-      <Text className="mt-2 font-ko text-ko-12 text-ink-soft">{formatSpacedDate(date)}</Text>
-
-      <LocationSheet
-        visible={locationOpen}
-        initialValue={place}
-        onClose={() => setLocationOpen(false)}
-        onSubmit={(value) => {
-          setPlace(value)
-          setLocationOpen(false)
-        }}
-      />
-    </FormScreen>
+      </FormScreen>
+      <CropDimOverlay rect={adjustRect} />
+    </View>
   )
 }

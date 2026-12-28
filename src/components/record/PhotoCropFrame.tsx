@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type ComponentRef, type MutableRefObject } from 'react'
 import { ActivityIndicator, Image, View, type GestureResponderEvent } from 'react-native'
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator'
 
@@ -18,9 +18,14 @@ export const PHOTO_FRAME_HEIGHT = 273
 
 const FRAME: Size = { w: PHOTO_FRAME_WIDTH, h: PHOTO_FRAME_HEIGHT }
 
+/** 화면(window) 기준 사각형 */
+export type WindowRect = { x: number; y: number; width: number; height: number }
+
 type Props = {
   uri: string
   cropRef?: MutableRefObject<PhotoCropHandle | null>
+  /** 위치 조절을 시작하면 프레임의 화면 좌표를, 끝나면 null 을 알린다 (화면 어둡게 하기용) */
+  onAdjustingChange?: (rect: WindowRect | null) => void
 }
 
 export type PhotoCropHandle = {
@@ -52,7 +57,7 @@ const distance = (a: Touch, b: Touch) => Math.hypot(a.pageX - b.pageX, a.pageY -
  * 처음에 사진을 한 번 다시 저장해 EXIF 회전을 픽셀에 반영한다.
  * 그래야 화면에 그리는 크기와 자를 때의 픽셀 좌표가 같은 기준이 된다.
  */
-export function PhotoCropFrame({ uri, cropRef }: Props) {
+export function PhotoCropFrame({ uri, cropRef, onAdjustingChange }: Props) {
   const [source, setSource] = useState<Source | null>(null)
   const [transform, setTransform] = useState<Transform>({ zoom: 1, offset: { x: 0, y: 0 } })
   const transformRef = useRef(transform)
@@ -60,6 +65,8 @@ export function PhotoCropFrame({ uri, cropRef }: Props) {
   const gesture = useRef<Gesture | null>(null)
   /** 프레임 왼쪽 위의 화면 좌표. 터치 시작마다 locationX 로 다시 구한다 (스크롤 대응) */
   const origin = useRef<Offset>({ x: 0, y: 0 })
+  const frameRef = useRef<ComponentRef<typeof View>>(null)
+  const [adjusting, setAdjusting] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -173,21 +180,35 @@ export function PhotoCropFrame({ uri, cropRef }: Props) {
     apply({ zoom: g.start.zoom, offset })
   }
 
+  const grant = (e: GestureResponderEvent) => {
+    begin(e)
+    setAdjusting(true)
+    if (onAdjustingChange) {
+      frameRef.current?.measureInWindow((x, y, width, height) => {
+        // 재기 전에 손을 뗐으면 어둡게 하지 않는다
+        if (gesture.current) onAdjustingChange({ x, y, width, height })
+      })
+    }
+  }
+
   const end = () => {
     gesture.current = null
+    setAdjusting(false)
+    onAdjustingChange?.(null)
   }
 
   const d = displaySize(source.size, FRAME, transform.zoom)
 
   return (
     <View
+      ref={frameRef}
       accessibilityLabel="사진 영역 조절, 끌어서 옮기고 두 손가락으로 확대"
-      className="overflow-hidden border border-line"
+      className="overflow-hidden"
       style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onResponderGrant={begin}
+      onResponderGrant={grant}
       onResponderStart={begin}
       onResponderMove={move}
       onResponderEnd={(e) => {
@@ -208,6 +229,36 @@ export function PhotoCropFrame({ uri, cropRef }: Props) {
           top: (PHOTO_FRAME_HEIGHT - d.h) / 2 + transform.offset.y,
         }}
         resizeMode="stretch"
+      />
+      {/* Figma: 조절 중에는 흰색 2px 점선 테두리, 평소에는 회색 1px 테두리 */}
+      <View
+        pointerEvents="none"
+        className={`absolute inset-0 ${adjusting ? 'border-2 border-dashed border-white' : 'border border-line'}`}
+      />
+    </View>
+  )
+}
+
+/**
+ * Figma 미션 완료 기록(사진 조절 중): 프레임만 남기고 화면 전체를 Ink 60% 로 덮는다.
+ * 프레임 둘레 네 칸만 칠해서 사진은 밝게 보이고, 터치는 그대로 아래로 넘긴다.
+ * rect 와 같은 window 좌표계를 쓰도록 화면 맨 바깥(전체 화면) View 안에 둔다.
+ */
+export function CropDimOverlay({ rect }: { rect: WindowRect | null }) {
+  if (!rect) return null
+  const right = rect.x + rect.width
+  const bottom = rect.y + rect.height
+  return (
+    <View pointerEvents="none" className="absolute inset-0">
+      <View className="absolute left-0 right-0 top-0 bg-ink/60" style={{ height: rect.y }} />
+      <View className="absolute bottom-0 left-0 right-0 bg-ink/60" style={{ top: bottom }} />
+      <View
+        className="absolute left-0 bg-ink/60"
+        style={{ top: rect.y, width: rect.x, height: rect.height }}
+      />
+      <View
+        className="absolute right-0 bg-ink/60"
+        style={{ top: rect.y, left: right, height: rect.height }}
       />
     </View>
   )
