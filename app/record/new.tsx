@@ -133,11 +133,16 @@ function RecordForm({
       { userMissionId, input: { ...input, photo: photoToUpload } },
       {
         // Figma 프로토타입: 기록 저장 → 그날의 데일리 피드
-        onSuccess: (record) =>
-          router.replace({
+        // 피드만 바꿔 끼우면 끝난 미션 화면이 밑에 남아서, 밀어서 뒤로 갈 때 그 화면이 나온다.
+        // 쌓인 화면을 모두 걷고 홈을 깐 다음 피드를 올린다
+        onSuccess: (record) => {
+          router.dismissAll()
+          router.navigate('/')
+          router.push({
             pathname: '/feed/[date]',
             params: { date: record.date, from: 'record' },
-          }),
+          })
+        },
         onError,
       },
     )
