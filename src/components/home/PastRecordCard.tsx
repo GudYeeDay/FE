@@ -11,8 +11,8 @@ const TEXT_TRACKING = -0.3302
 const META = 'font-ko text-[10px] leading-[11.298px] tracking-[-0.2208px]'
 
 /**
- * Figma(홈 - 1차 QA 변경 ver): 지난 낭만들 카드.
- * 사진 215.04x286.72 라운드 12 → 아래 10 → 글자 영역(높이 86.4, 좌우 10.271, 간격 12):
+ * Figma(홈 - 2차 변경 ver): 지난 낭만들 카드.
+ * 사진 215.04x286.72 라운드 12 → 아래 12 → 글자 영역(높이 86.4, 좌우 10.271, 간격 12):
  * 제목 14 / 본문 12 Ink-soft 두 줄까지 말줄임(높이 28.244 상자 가운데) / 날짜·장소 10. 카드 아래 여백 5.135.
  */
 export function PastRecordCard({
@@ -32,11 +32,11 @@ export function PastRecordCard({
     >
       <Image
         source={record.photo}
-        className="w-full rounded-xl"
+        className="w-full rounded-[12px]"
         style={{ height: 286.72 }}
         resizeMode="cover"
       />
-      <View className="mt-[10px] gap-3" style={{ height: 86.4, paddingHorizontal: 10.271 }}>
+      <View className="mt-[12px] gap-[12px]" style={{ height: 86.4, paddingHorizontal: 10.271 }}>
         <Text
           className="font-ko text-[14px] leading-[16.896px] text-ink"
           style={{ letterSpacing: TEXT_TRACKING }}
@@ -46,11 +46,12 @@ export function PastRecordCard({
         </Text>
         {/*
           Figma 주석: 길어지면 ... 으로 말 줄이기. 두 줄(33.792)이 28.244 상자 가운데에 놓여 위아래로 2.774 씩 넘친다.
-          상자 높이를 28.244 로 주면 iOS 가 한 줄로 잘라서, 두 줄 높이를 주고 넘치는 만큼 음수 여백으로 뺀다
+          상자 높이를 28.244 로 주면 iOS 가 한 줄로 잘라서, 두 줄 높이를 주고 넘치는 만큼 음수 여백으로 뺀다.
+          top 은 iOS 가 글자를 시안보다 아래에 그리는 만큼의 보정
         */}
         <View className="justify-center" style={{ height: 33.792, marginVertical: -2.774 }}>
           <Text
-            className="font-ko text-[12px] leading-[16.896px] text-ink-soft"
+            className="top-[-1.8px] font-ko text-[12px] leading-[16.896px] text-ink-soft"
             style={{ letterSpacing: TEXT_TRACKING }}
             numberOfLines={2}
           >

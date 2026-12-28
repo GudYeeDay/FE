@@ -40,13 +40,19 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: activeMission ? BANNER_SPACE : 24 }}
       >
         {/*
-          인사 + 알림. Figma(홈 - 1차 QA 변경 ver): 인사(ko 14 r) 위 68 = 상태바 44 + 24,
-          제목(ko header) 위 90, 종 24x24 · Ink-soft · 오른쪽 끝에서 11
+          인사 + 알림. Figma(홈 - 2차 변경 ver 292:4293): 인사(ko 14 inter)와 종이 같은 높이 72 = 상태바 44 + 28 에서 시작,
+          제목(ko header)은 인사 바로 아래 90, 종 24x24 · Ink-soft · 오른쪽 끝에서 11.
+          이 화면의 치수는 px 로 적는다. pt-6 같은 클래스는 NativeWind 기본 rem 14 때문에 시안보다 작게 그려진다.
+          top 값은 iOS 가 한글을 줄 안에서 시안보다 아래(인사는 위)에 그리는 만큼의 보정이다. 자리는 바뀌지 않는다
         */}
-        <View className="flex-row items-start justify-between pl-5 pr-[11px] pt-6">
+        <View className="flex-row items-start justify-between pl-[20px] pr-[11px] pt-[28px]">
           <View className="flex-1">
-            <Text className="font-ko text-ko-14 text-ink">{data?.name ?? ''} 님의 굳이</Text>
-            <Text className="mt-[4.4px] font-ko-bold text-ko-20 text-ink">낭만을 기록해보세요</Text>
+            <Text className="top-[0.5px] font-en text-en-14 text-ink">
+              {data?.name ?? ''} 님의 굳이
+            </Text>
+            <Text className="top-[-1.3px] mt-px font-ko-bold text-ko-20 text-ink">
+              낭만을 기록해보세요
+            </Text>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -77,7 +83,7 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            <View className="mt-[10px]">
+            <View className="mt-[11.7px]">
               {/* Figma 주석: 주별 사진·지난 낭만들 사진을 누르면 그날의 데일리 피드로 이동 */}
               <WeekStrip
                 week={data.week}
@@ -88,7 +94,7 @@ export default function HomeScreen() {
                 }
                 headerRight={
                   totalRecordDays === undefined ? null : (
-                    <View className="flex-row gap-1">
+                    <View className="flex-row gap-[4px]">
                       <Text className="font-en-medium text-num-12 text-ink">총</Text>
                       <Text className="font-en-medium text-num-12 text-main">
                         {totalRecordDays}
@@ -100,22 +106,22 @@ export default function HomeScreen() {
               />
             </View>
 
-            <View className="mt-6 px-5">
-              <Text className="font-ko-bold text-ko-18 text-ink">지난 낭만들</Text>
-              <Text className="mt-0.5 font-en-medium text-en-12 text-ink-soft">
+            <View className="mt-[24px] px-[20px]">
+              <Text className="top-[-1.4px] font-ko-bold text-ko-18 text-ink">지난 낭만들</Text>
+              <Text className="mt-[2px] font-en-medium text-en-12 text-ink-soft">
                 그동안 쌓아온 기록을 다시 돌아보세요
               </Text>
             </View>
             {data.pastRecords.length === 0 ? (
-              <Text className="mt-4 px-5 font-ko text-ko-12 text-ink-faint">
+              <Text className="mt-[16px] px-[20px] font-ko text-ko-12 text-ink-faint">
                 지난주까지 남긴 기록이 여기에 보여요
               </Text>
             ) : (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                className="mt-4"
-                contentContainerClassName="gap-[17px] px-5"
+                className="mt-[16px]"
+                contentContainerClassName="gap-[17px] px-[20px]"
               >
                 {data.pastRecords.map((record) => (
                   <PastRecordCard
