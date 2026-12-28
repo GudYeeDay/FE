@@ -14,8 +14,6 @@ export type WeekDay = {
 export type HomeSummary = {
   name: string
   hasUnreadNotification: boolean
-  /** 이번 달에 기록한 날 수 */
-  recordDays: number
   week: WeekDay[]
   /** 지난 주까지의 기록 중 랜덤 5개. 본문 자리에는 미션 설명이 온다 */
   pastRecords: MissionRecord[]
@@ -31,7 +29,6 @@ export function useHomeSummary() {
       return {
         name: result.name,
         hasUnreadNotification: result.hasUnreadNotification,
-        recordDays: result.monthlyCompletedDays,
         week: result.weeklyPhotos.days.map((d) => ({
           date: d.date,
           photo: d.imageUrl ? { uri: d.imageUrl } : undefined,
