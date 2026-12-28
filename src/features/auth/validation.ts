@@ -8,7 +8,7 @@ export const CODE_LENGTH = 6
 export const rules = {
   email: {
     test: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
-    placeholder: 'Pawket@gmail.com',
+    placeholder: 'gudyee@naver.com',
     error: '이메일을 다시 확인해주세요',
   },
   code: {
