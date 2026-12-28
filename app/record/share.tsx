@@ -9,6 +9,7 @@ import * as MediaLibrary from 'expo-media-library'
 import { Text } from '@/components/ui/Text'
 import { Button, Header } from '@/components'
 import { CheckCircleLargeIcon } from '@/components/icons'
+import { TitleBar } from '@/components/ui/TitleBar'
 import { useRecord } from '@/features/record/api'
 import { formatDotDate } from '@/lib/date'
 import { colors } from '@/theme'
@@ -79,12 +80,17 @@ export default function ShareRecordScreen() {
         {/* 캡처되는 영역. 흰 배경을 깔아야 저장된 이미지 모서리가 투명해지지 않는다.
             저장 이미지는 각진 사각형이어야 해서 카드에 rounded 를 두지 않는다. */}
         <View ref={cardRef} collapsable={false} className="bg-white">
-          <View className="gap-3 overflow-hidden border border-line pb-3">
+          {/* Figma 저장 이미지(286:3931): 사진과 글 사이 8, 아래 여백 16 */}
+          <View className="gap-2 overflow-hidden border border-line pb-4">
             <View className="aspect-[3/4] w-full bg-[#F5F5F5]">
               <Image source={record.photo} className="h-full w-full" resizeMode="cover" />
             </View>
             <View className="gap-1 px-4">
-              <Text className="font-en-medium text-en-16 text-ink">{record.title}</Text>
+              {/* Figma: 제목 줄은 좌우 4 · 위아래 10 안쪽 여백, 빨간 막대와 제목 사이 12 */}
+              <View className="flex-row items-center gap-3 px-1 py-2.5">
+                <TitleBar />
+                <Text className="flex-1 font-en-medium text-en-16 text-ink">{record.title}</Text>
+              </View>
               <Text className="font-en text-en-14 text-[#7D7D7D]">{record.body}</Text>
               <View className="flex-row gap-2.5">
                 <Text className="font-ko text-ko-12 text-ink-soft">
