@@ -192,8 +192,6 @@ export function PhotoCropFrame({ uri, cropRef, onAdjustingChange }: Props) {
         if (gesture.current) onAdjustingChange({ x, y, width, height })
       })
     }
-    // true 를 돌려줘야 네이티브 ScrollView 가 같은 터치로 화면을 스크롤하지 않는다
-    return true
   }
 
   const end = () => {

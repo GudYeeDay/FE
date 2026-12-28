@@ -44,8 +44,11 @@ export function PastRecordCard({
         >
           {record.title}
         </Text>
-        {/* Figma 주석: 길어지면 ... 으로 말 줄이기. 두 줄(33.8)이 28.244 상자 가운데에 놓여 위아래로 살짝 넘친다 */}
-        <View className="justify-center" style={{ height: 28.244 }}>
+        {/*
+          Figma 주석: 길어지면 ... 으로 말 줄이기. 두 줄(33.792)이 28.244 상자 가운데에 놓여 위아래로 2.774 씩 넘친다.
+          상자 높이를 28.244 로 주면 iOS 가 한 줄로 잘라서, 두 줄 높이를 주고 넘치는 만큼 음수 여백으로 뺀다
+        */}
+        <View className="justify-center" style={{ height: 33.792, marginVertical: -2.774 }}>
           <Text
             className="font-ko text-[12px] leading-[16.896px] text-ink-soft"
             style={{ letterSpacing: TEXT_TRACKING }}

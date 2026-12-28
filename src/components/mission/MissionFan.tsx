@@ -36,9 +36,23 @@ type Props = {
  * 카드를 누르면 그 카드를 고른 것으로 본다.
  */
 export function MissionFan({ missions, savedIds, onSelect }: Props) {
+  const reduceMotion = useReducedMotion()
+  const appear = useSharedValue(reduceMotion ? 1 : 0)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    appear.value = withTiming(1, { duration: APPEAR_MS, easing: Easing.out(Easing.cubic) })
+  }, [appear, reduceMotion])
+
+  // 카드마다 투명도를 주면 겹친 카드의 글자가 비쳐서, 묶음 전체를 한 장처럼 나타나게 한다
+  const appearStyle = useAnimatedStyle(() => ({
+    opacity: appear.value,
+    transform: [{ scale: APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * appear.value }],
+  }))
+
   return (
-    <View
-      style={{ height: MISSION_CARD_HEIGHT * FAN_SCALE + 40, width: '100%' }}
+    <Animated.View
+      style={[{ height: MISSION_CARD_HEIGHT * FAN_SCALE + 40, width: '100%' }, appearStyle]}
       className="items-center justify-center"
     >
       {missions.map((mission, index) => (
@@ -59,7 +73,7 @@ export function MissionFan({ missions, savedIds, onSelect }: Props) {
           />
         </FanCard>
       ))}
-    </View>
+    </Animated.View>
   )
 }
 
@@ -82,27 +96,24 @@ function FanCard({
   const targetY = Math.abs(position) * FAN_OFFSET_Y
   const targetRotate = position * FAN_ROTATE_DEG
 
-  // 둘 다 0 → 1. appear: 가운데에서 나타남, spread: 가운데에서 제자리로 펼쳐짐
-  const appear = useSharedValue(reduceMotion ? 1 : 0)
+  // 0 → 1 로 진행하면서 가운데에서 제자리로 펼쳐진다
   const spread = useSharedValue(reduceMotion ? 1 : 0)
 
   useEffect(() => {
     if (reduceMotion) return
-    appear.value = withTiming(1, { duration: APPEAR_MS, easing: Easing.out(Easing.cubic) })
     spread.value = withDelay(
       APPEAR_MS + HOLD_MS,
       // 살짝 더 벌어졌다가 제자리로 돌아온다
       withTiming(1, { duration: SPREAD_MS, easing: Easing.out(Easing.back(1.2)) }),
     )
-  }, [appear, spread, reduceMotion])
+  }, [spread, reduceMotion])
 
   const style = useAnimatedStyle(() => ({
-    opacity: appear.value,
     transform: [
       { translateX: targetX * spread.value },
       { translateY: targetY * spread.value },
       { rotate: `${targetRotate * spread.value}deg` },
-      { scale: FAN_SCALE * (APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * appear.value) },
+      { scale: FAN_SCALE },
     ],
   }))
 

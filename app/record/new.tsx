@@ -148,6 +148,8 @@ function RecordForm({
       <FormScreen
         title={editing ? '미션 수정' : '미션 기록'}
         contentClassName="px-5 pt-1 pb-8"
+        // 사진을 끄는 손가락에 화면까지 끌려가면 어둡게 한 영역과 사진이 어긋난다
+        scrollEnabled={!adjustRect}
         footer={
           <Button disabled={!canSubmit} onPress={submit}>
             기록 저장하기
