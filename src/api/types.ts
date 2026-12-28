@@ -100,6 +100,8 @@ export type PastRecord = {
   title: string
   /** 미션 설명 (기록 본문이 아님) */
   description: string
+  /** 직접 쓴 기록 본문. 아직 서버가 주지 않는다 */
+  content?: string | null
   date: string
   location: string | null
 }

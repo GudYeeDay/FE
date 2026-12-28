@@ -15,7 +15,7 @@ export type HomeSummary = {
   name: string
   hasUnreadNotification: boolean
   week: WeekDay[]
-  /** 지난 주까지의 기록 중 랜덤 5개. 본문 자리에는 미션 설명이 온다 */
+  /** 지난 주까지의 기록 중 랜덤 5개. 본문은 서버가 content 를 주면 그 글을, 없으면 미션 설명을 쓴다 */
   pastRecords: MissionRecord[]
 }
 
@@ -36,7 +36,7 @@ export function useHomeSummary() {
         pastRecords: result.pastRecords.map((r) => ({
           id: r.completeMissionId,
           title: r.title,
-          body: r.description ?? '',
+          body: r.content || r.description || '',
           place: r.location ?? '',
           date: r.date,
           photo: { uri: r.imageUrl },
