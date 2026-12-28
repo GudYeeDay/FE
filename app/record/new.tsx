@@ -25,8 +25,6 @@ import { colors } from '@/theme'
 /** 서버 제한은 500자. Figma 기준 300자로 둔다 */
 const BODY_MAX = 300
 
-type PickedWithSize = PickedPhoto & { width?: number; height?: number }
-
 /**
  * Figma: 미션 완료 기록 (빈 상태 / 사진 있음 / 활성), 수정.
  * 진행 중인 미션을 기록하고, ?id=&date= 가 있으면 그 기록을 수정한다.
@@ -83,7 +81,7 @@ function RecordForm({
   const cropRef = useRef<PhotoCropHandle | null>(null)
 
   /** 새로 고른 사진. 수정할 때 안 바꾸면 기존 사진을 보여준다 */
-  const [picked, setPicked] = useState<PickedWithSize | null>(null)
+  const [picked, setPicked] = useState<PickedPhoto | null>(null)
   const [body, setBody] = useState(editing?.body ?? '')
   const [place, setPlace] = useState(editing?.place ?? '')
   const [locationOpen, setLocationOpen] = useState(false)
@@ -95,14 +93,14 @@ function RecordForm({
   const canSubmit = !!(picked || existingPhoto) && body.trim().length > 0 && !saving
 
   const pickPhoto = async () => {
-    // iOS 기본 편집은 정사각형만 지원해서 끄고, 앱에서 3:4 세로 위치를 고르게 한다
+    // iOS 기본 편집은 정사각형만 지원해서 끄고, 앱의 3:4 프레임에서 위치와 배율을 고르게 한다
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 1,
     })
     if (!result.canceled) {
       const asset = result.assets[0]
-      setPicked({ uri: asset.uri, width: asset.width, height: asset.height })
+      setPicked({ uri: asset.uri })
     }
   }
 
@@ -131,7 +129,10 @@ function RecordForm({
       {
         // Figma 프로토타입: 기록 저장 → 그날의 데일리 피드
         onSuccess: (record) =>
-          router.replace({ pathname: '/feed/[date]', params: { date: record.date, from: 'record' } }),
+          router.replace({
+            pathname: '/feed/[date]',
+            params: { date: record.date, from: 'record' },
+          }),
         onError,
       },
     )
@@ -147,16 +148,13 @@ function RecordForm({
         </Button>
       }
     >
-      <View className="self-center" style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}>
+      <View
+        className="self-center"
+        style={{ width: PHOTO_FRAME_WIDTH, height: PHOTO_FRAME_HEIGHT }}
+      >
         {picked ? (
           <>
-            <PhotoCropFrame
-              key={picked.uri}
-              uri={picked.uri}
-              width={picked.width}
-              height={picked.height}
-              cropRef={cropRef}
-            />
+            <PhotoCropFrame key={picked.uri} uri={picked.uri} cropRef={cropRef} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="사진 바꾸기"
