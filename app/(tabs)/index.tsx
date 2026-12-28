@@ -95,11 +95,14 @@ export default function HomeScreen() {
                 headerRight={
                   totalRecordDays === undefined ? null : (
                     <View className="flex-row gap-[4px]">
-                      <Text className="font-en-medium text-num-12 text-ink">총</Text>
+                      {/* Inter 에는 한글이 없어 얇게 대체되므로, 한글은 Noto Sans KR 로 굵기를 맞춘다 */}
+                      <Text className="top-[-1.2px] font-ko-medium text-num-12 text-ink">총</Text>
                       <Text className="font-en-medium text-num-12 text-main">
                         {totalRecordDays}
                       </Text>
-                      <Text className="font-en-medium text-num-12 text-ink">일 기록</Text>
+                      <Text className="top-[-1.2px] font-ko-medium text-num-12 text-ink">
+                        일 기록
+                      </Text>
                     </View>
                   )
                 }
@@ -108,7 +111,7 @@ export default function HomeScreen() {
 
             <View className="mt-[24px] px-[20px]">
               <Text className="top-[-1.4px] font-ko-bold text-ko-18 text-ink">지난 낭만들</Text>
-              <Text className="mt-[2px] font-en-medium text-en-12 text-ink-soft">
+              <Text className="mt-[2px] font-ko-medium text-en-12 text-ink-soft">
                 그동안 쌓아온 기록을 다시 돌아보세요
               </Text>
             </View>
