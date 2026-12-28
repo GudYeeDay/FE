@@ -6,20 +6,20 @@ import { useRouter } from 'expo-router'
 import { Text } from '@/components/ui/Text'
 import { remoteErrorText } from '@/api/http'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
-import { monthsSinceSignup, useCalendar } from '@/features/calendar/api'
+import { countRecordDays, monthsSinceSignup, useCalendar } from '@/features/calendar/api'
 import { useMyProfile } from '@/features/my/api'
 import { colors } from '@/theme'
 
 /**
  * Figma: 캘린더 (화살표 버전).
  * 가입한 달부터 이번 달까지 넘길 수 있고, 처음엔 이번 달을 보여준다.
- * 전체 기록 수 때문에 모든 달을 불러오지만, 화면은 보고 있는 달만 기다린다.
+ * 기록 수는 보고 있는 달만 센다. 모든 달을 미리 불러오지만, 화면은 보고 있는 달만 기다린다.
  */
 export default function CalendarScreen() {
   const router = useRouter()
   const profile = useMyProfile()
   const months = useMemo(() => monthsSinceSignup(profile.data?.date ?? 1), [profile.data?.date])
-  const { days, statuses, isComplete } = useCalendar(profile.data ? months : [])
+  const { days, statuses } = useCalendar(profile.data ? months : [])
   /** null 이면 이번 달(목록의 마지막). 화살표를 누르면 숫자로 바뀐다 */
   const [pickedIndex, setPickedIndex] = useState<number | null>(null)
 
@@ -43,9 +43,13 @@ export default function CalendarScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-white">
       <View className="px-[22px] pt-[23px]">
         <Text className="font-ko-bold text-ko-20 text-ink">캘린더</Text>
-        {/* 일부 달만 받은 상태에서 숫자가 늘어나 보이지 않게, 다 받은 뒤에 보여준다 */}
+        {/* 보고 있는 달의 기록 수. 그 달을 받은 뒤에 보여준다 */}
         <Text className="mt-2 font-en text-en-14 text-ink">
-          기록한 낭만 <Text className="text-main">{isComplete ? days.size : ' '}</Text>개
+          기록한 낭만{' '}
+          <Text className="text-main">
+            {!failed && !loading && current ? countRecordDays(days, current) : ' '}
+          </Text>
+          개
         </Text>
       </View>
 

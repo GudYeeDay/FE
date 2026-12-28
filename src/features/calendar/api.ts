@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 
 import { apiFetch, useSignedIn } from '@/api/http'
 import type { ApiResponse, CalendarResponse } from '@/api/types'
+import { useMyProfile } from '@/features/my/api'
 
 /** 캘린더 한 칸. 그날 가장 최근 기록의 사진 */
 export type CalendarDay = {
@@ -77,7 +79,27 @@ function combineMonths(
   return {
     days,
     statuses,
-    /** 모든 달을 다 받았을 때만 true. 전체 기록 수는 이때 보여준다 */
+    /** 모든 달을 다 받았을 때만 true. 전체 기록 일수는 이때 보여준다 */
     isComplete: results.every((r) => !r.isPending && !r.isError),
   }
+}
+
+/** 그 달에 기록한 날 수 */
+export function countRecordDays(days: ReadonlyMap<string, CalendarDay>, m: CalendarMonth) {
+  const prefix = `${m.year}-${pad(m.month)}-`
+  let count = 0
+  for (const date of days.keys()) if (date.startsWith(prefix)) count++
+  return count
+}
+
+/**
+ * 가입 후 지금까지 기록한 날 수 (홈 '총 N 일 기록').
+ * 서버에는 이번 달 값(monthlyCompletedDays)만 있어서 캘린더의 모든 달을 합친다. 캐시는 캘린더 화면과 공유한다.
+ * 일부 달만 받은 숫자가 늘어나 보이지 않게, 다 받기 전에는 undefined
+ */
+export function useTotalRecordDays(): number | undefined {
+  const profile = useMyProfile().data
+  const months = useMemo(() => (profile ? monthsSinceSignup(profile.date) : []), [profile])
+  const { days, isComplete } = useCalendar(months)
+  return profile && isComplete ? days.size : undefined
 }

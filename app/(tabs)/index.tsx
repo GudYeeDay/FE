@@ -10,6 +10,7 @@ import { PastRecordCard } from '@/components/home/PastRecordCard'
 import { WeekStrip } from '@/components/home/WeekStrip'
 import { BellIcon } from '@/components/icons'
 import { remoteErrorText } from '@/api/http'
+import { useTotalRecordDays } from '@/features/calendar/api'
 import { useHomeSummary } from '@/features/home/api'
 import { useActiveMission } from '@/features/mission/api'
 import { colors } from '@/theme'
@@ -21,6 +22,7 @@ const BANNER_SPACE = 104
 export default function HomeScreen() {
   const router = useRouter()
   const { data, isPending, isError, error, refetch } = useHomeSummary()
+  const totalRecordDays = useTotalRecordDays()
   const activeMission = useActiveMission().data
   const hasNewNotification = data?.hasUnreadNotification ?? false
   const [recommendOpen, setRecommendOpen] = useState(false)
@@ -85,11 +87,15 @@ export default function HomeScreen() {
                   activeMission ? router.push('/mission/active') : setRecommendOpen(true)
                 }
                 headerRight={
-                  <View className="flex-row gap-1">
-                    <Text className="font-en-medium text-num-12 text-ink">총</Text>
-                    <Text className="font-en-medium text-num-12 text-main">{data.recordDays}</Text>
-                    <Text className="font-en-medium text-num-12 text-ink">일 기록</Text>
-                  </View>
+                  totalRecordDays === undefined ? null : (
+                    <View className="flex-row gap-1">
+                      <Text className="font-en-medium text-num-12 text-ink">총</Text>
+                      <Text className="font-en-medium text-num-12 text-main">
+                        {totalRecordDays}
+                      </Text>
+                      <Text className="font-en-medium text-num-12 text-ink">일 기록</Text>
+                    </View>
+                  )
                 }
               />
             </View>
