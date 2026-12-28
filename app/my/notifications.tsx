@@ -1,9 +1,10 @@
-import { Switch, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { FormScreen } from '@/components/auth/FormScreen'
+import { Toggle } from '@/components/ui/Toggle'
+import { cn } from '@/lib/cn'
 import { myActions, useMyInfo, type NotificationSettings } from '@/features/my/store'
-import { colors } from '@/theme'
 
 const ROWS: { key: keyof NotificationSettings; label: string; caption: string }[] = [
   { key: 'today', label: '오늘의 굳이', caption: '당일 기록이 없으면 저녁에 알려드려요' },
@@ -20,7 +21,7 @@ export default function NotificationSettingScreen() {
   const allOn = ROWS.every((row) => notifications[row.key])
 
   return (
-    <FormScreen title="알림 설정">
+    <FormScreen title="알림 설정" contentClassName="gap-[32px] px-[20px] pb-8 pt-[24px]">
       <SettingRow
         label="전체 알림"
         value={allOn}
@@ -51,19 +52,17 @@ function SettingRow({
   onValueChange: (value: boolean) => void
 }) {
   return (
-    <View className="mb-6 flex-row items-center">
-      <View className="mr-4 flex-1">
-        <Text className="font-ko text-ko-14 text-ink">{label}</Text>
-        {caption ? <Text className="mt-1 font-ko text-ko-12 text-ink-soft">{caption}</Text> : null}
+    // Figma: 전체 알림 아래 40, 나머지 항목 사이 32. 토글은 글자 묶음의 세로 가운데
+    <View className={cn('flex-row items-center gap-[16px]', !caption && 'mb-[8px]')}>
+      <View className="flex-1">
+        <Text className={cn('text-ko-14 text-ink', caption ? 'font-ko' : 'font-ko-medium')}>
+          {label}
+        </Text>
+        {caption ? (
+          <Text className="mt-[4px] font-ko text-ko-12 text-ink-soft">{caption}</Text>
+        ) : null}
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: colors.line, true: colors.main.DEFAULT }}
-        thumbColor={colors.white}
-        ios_backgroundColor={colors.line}
-      />
+      <Toggle accessibilityLabel={label} value={value} onValueChange={onValueChange} />
     </View>
   )
 }
