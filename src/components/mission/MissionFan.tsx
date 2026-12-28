@@ -14,9 +14,10 @@ import { MISSION_CARD_HEIGHT, MISSION_CARD_WIDTH, MissionCard } from './MissionC
 
 /** Figma Card-S: Card-L 을 160/192 로 줄인 크기 */
 const FAN_SCALE = 160 / 192
-/** 부채꼴 배치 (Figma 미션 추천 첫 화면): 가운데에서 ±129, 양옆 ±8도 */
+/** 부채꼴 배치 (Figma 미션 추천 첫 화면 3:216): 양옆 카드는 가운데에서 ±129, 11 아래, ±9도 */
 const FAN_OFFSET_X = 129
-const FAN_ROTATE_DEG = 8
+const FAN_OFFSET_Y = 11
+const FAN_ROTATE_DEG = 9
 /** 가운데에 한 장처럼 겹쳐 나타나는 시간 → 잠깐 멈춤 → 양옆으로 펼쳐지는 시간 */
 const APPEAR_MS = 260
 const HOLD_MS = 140
@@ -78,6 +79,7 @@ function FanCard({
   const reduceMotion = useReducedMotion()
   const position = index - (count - 1) / 2 // -1, 0, 1
   const targetX = position * FAN_OFFSET_X
+  const targetY = Math.abs(position) * FAN_OFFSET_Y
   const targetRotate = position * FAN_ROTATE_DEG
 
   // 둘 다 0 → 1. appear: 가운데에서 나타남, spread: 가운데에서 제자리로 펼쳐짐
@@ -98,6 +100,7 @@ function FanCard({
     opacity: appear.value,
     transform: [
       { translateX: targetX * spread.value },
+      { translateY: targetY * spread.value },
       { rotate: `${targetRotate * spread.value}deg` },
       { scale: FAN_SCALE * (APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * appear.value) },
     ],
