@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Pressable, View, useWindowDimensions } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -17,9 +17,12 @@ const FAN_SCALE = 160 / 192
 /** 부채꼴 배치 (Figma 미션 추천 첫 화면): 가운데에서 ±129, 양옆 ±8도 */
 const FAN_OFFSET_X = 129
 const FAN_ROTATE_DEG = 8
-/** 한 장씩 들어오는 간격과 시간 */
-const DEAL_STAGGER_MS = 160
-const DEAL_DURATION_MS = 420
+/** 가운데에 한 장처럼 겹쳐 나타나는 시간 → 잠깐 멈춤 → 양옆으로 펼쳐지는 시간 */
+const APPEAR_MS = 260
+const HOLD_MS = 140
+const SPREAD_MS = 560
+/** 나타날 때 시작 크기 (제 크기 대비) */
+const APPEAR_FROM_SCALE = 0.9
 
 type Props = {
   missions: Mission[]
@@ -28,8 +31,8 @@ type Props = {
 }
 
 /**
- * Figma 주석: "왼 → 오, 카드 펼쳐지는 인터렉션 (타로카드 펼치듯이)"
- * 카드가 왼쪽 밖에서 한 장씩 날아와 부채꼴로 놓인다. 카드를 누르면 그 카드를 고른 것으로 본다.
+ * 모든 카드가 가운데에 한 장처럼 겹쳐 나타난 뒤, 양옆으로 동시에 펼쳐져 부채꼴로 놓인다.
+ * 카드를 누르면 그 카드를 고른 것으로 본다.
  */
 export function MissionFan({ missions, savedIds, onSelect }: Props) {
   return (
@@ -72,35 +75,33 @@ function FanCard({
   accessibilityLabel: string
   children: React.ReactNode
 }) {
-  const { width } = useWindowDimensions()
   const reduceMotion = useReducedMotion()
   const position = index - (count - 1) / 2 // -1, 0, 1
   const targetX = position * FAN_OFFSET_X
   const targetRotate = position * FAN_ROTATE_DEG
 
-  // 0 → 1 로 진행하면서 왼쪽 화면 밖에서 제자리로 온다
-  const progress = useSharedValue(reduceMotion ? 1 : 0)
+  // 둘 다 0 → 1. appear: 가운데에서 나타남, spread: 가운데에서 제자리로 펼쳐짐
+  const appear = useSharedValue(reduceMotion ? 1 : 0)
+  const spread = useSharedValue(reduceMotion ? 1 : 0)
 
   useEffect(() => {
     if (reduceMotion) return
-    progress.value = withDelay(
-      index * DEAL_STAGGER_MS,
-      withTiming(1, { duration: DEAL_DURATION_MS, easing: Easing.out(Easing.cubic) }),
+    appear.value = withTiming(1, { duration: APPEAR_MS, easing: Easing.out(Easing.cubic) })
+    spread.value = withDelay(
+      APPEAR_MS + HOLD_MS,
+      // 살짝 더 벌어졌다가 제자리로 돌아온다
+      withTiming(1, { duration: SPREAD_MS, easing: Easing.out(Easing.back(1.2)) }),
     )
-  }, [index, progress, reduceMotion])
+  }, [appear, spread, reduceMotion])
 
-  const startX = -width
-  const style = useAnimatedStyle(() => {
-    const p = progress.value
-    return {
-      opacity: p === 0 ? 0 : 1,
-      transform: [
-        { translateX: startX + (targetX - startX) * p },
-        { rotate: `${-20 + (targetRotate + 20) * p}deg` },
-        { scale: FAN_SCALE },
-      ],
-    }
-  })
+  const style = useAnimatedStyle(() => ({
+    opacity: appear.value,
+    transform: [
+      { translateX: targetX * spread.value },
+      { rotate: `${targetRotate * spread.value}deg` },
+      { scale: FAN_SCALE * (APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * appear.value) },
+    ],
+  }))
 
   return (
     <Animated.View
