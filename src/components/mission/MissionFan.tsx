@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Pressable, View, useWindowDimensions } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,12 +14,16 @@ import { MISSION_CARD_HEIGHT, MISSION_CARD_WIDTH, MissionCard } from './MissionC
 
 /** Figma Card-S: Card-L 을 160/192 로 줄인 크기 */
 const FAN_SCALE = 160 / 192
-/** 부채꼴 배치 (Figma 미션 추천 첫 화면): 가운데에서 ±129, 양옆 ±8도 */
+/** 부채꼴 배치 (Figma 미션 추천 첫 화면 3:216): 양옆 카드는 가운데에서 ±129, 11 아래, ±9도 */
 const FAN_OFFSET_X = 129
-const FAN_ROTATE_DEG = 8
-/** 한 장씩 들어오는 간격과 시간 */
-const DEAL_STAGGER_MS = 160
-const DEAL_DURATION_MS = 420
+const FAN_OFFSET_Y = 11
+const FAN_ROTATE_DEG = 9
+/** 가운데에 한 장처럼 겹쳐 나타나는 시간 → 잠깐 멈춤 → 양옆으로 펼쳐지는 시간 */
+const APPEAR_MS = 260
+const HOLD_MS = 140
+const SPREAD_MS = 560
+/** 나타날 때 시작 크기 (제 크기 대비) */
+const APPEAR_FROM_SCALE = 0.9
 
 type Props = {
   missions: Mission[]
@@ -28,13 +32,27 @@ type Props = {
 }
 
 /**
- * Figma 주석: "왼 → 오, 카드 펼쳐지는 인터렉션 (타로카드 펼치듯이)"
- * 카드가 왼쪽 밖에서 한 장씩 날아와 부채꼴로 놓인다. 카드를 누르면 그 카드를 고른 것으로 본다.
+ * 모든 카드가 가운데에 한 장처럼 겹쳐 나타난 뒤, 양옆으로 동시에 펼쳐져 부채꼴로 놓인다.
+ * 카드를 누르면 그 카드를 고른 것으로 본다.
  */
 export function MissionFan({ missions, savedIds, onSelect }: Props) {
+  const reduceMotion = useReducedMotion()
+  const appear = useSharedValue(reduceMotion ? 1 : 0)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    appear.value = withTiming(1, { duration: APPEAR_MS, easing: Easing.out(Easing.cubic) })
+  }, [appear, reduceMotion])
+
+  // 카드마다 투명도를 주면 겹친 카드의 글자가 비쳐서, 묶음 전체를 한 장처럼 나타나게 한다
+  const appearStyle = useAnimatedStyle(() => ({
+    opacity: appear.value,
+    transform: [{ scale: APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * appear.value }],
+  }))
+
   return (
-    <View
-      style={{ height: MISSION_CARD_HEIGHT * FAN_SCALE + 40, width: '100%' }}
+    <Animated.View
+      style={[{ height: MISSION_CARD_HEIGHT * FAN_SCALE + 40, width: '100%' }, appearStyle]}
       className="items-center justify-center"
     >
       {missions.map((mission, index) => (
@@ -55,7 +73,7 @@ export function MissionFan({ missions, savedIds, onSelect }: Props) {
           />
         </FanCard>
       ))}
-    </View>
+    </Animated.View>
   )
 }
 
@@ -72,35 +90,32 @@ function FanCard({
   accessibilityLabel: string
   children: React.ReactNode
 }) {
-  const { width } = useWindowDimensions()
   const reduceMotion = useReducedMotion()
   const position = index - (count - 1) / 2 // -1, 0, 1
   const targetX = position * FAN_OFFSET_X
+  const targetY = Math.abs(position) * FAN_OFFSET_Y
   const targetRotate = position * FAN_ROTATE_DEG
 
-  // 0 → 1 로 진행하면서 왼쪽 화면 밖에서 제자리로 온다
-  const progress = useSharedValue(reduceMotion ? 1 : 0)
+  // 0 → 1 로 진행하면서 가운데에서 제자리로 펼쳐진다
+  const spread = useSharedValue(reduceMotion ? 1 : 0)
 
   useEffect(() => {
     if (reduceMotion) return
-    progress.value = withDelay(
-      index * DEAL_STAGGER_MS,
-      withTiming(1, { duration: DEAL_DURATION_MS, easing: Easing.out(Easing.cubic) }),
+    spread.value = withDelay(
+      APPEAR_MS + HOLD_MS,
+      // 살짝 더 벌어졌다가 제자리로 돌아온다
+      withTiming(1, { duration: SPREAD_MS, easing: Easing.out(Easing.back(1.2)) }),
     )
-  }, [index, progress, reduceMotion])
+  }, [spread, reduceMotion])
 
-  const startX = -width
-  const style = useAnimatedStyle(() => {
-    const p = progress.value
-    return {
-      opacity: p === 0 ? 0 : 1,
-      transform: [
-        { translateX: startX + (targetX - startX) * p },
-        { rotate: `${-20 + (targetRotate + 20) * p}deg` },
-        { scale: FAN_SCALE },
-      ],
-    }
-  })
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: targetX * spread.value },
+      { translateY: targetY * spread.value },
+      { rotate: `${targetRotate * spread.value}deg` },
+      { scale: FAN_SCALE },
+    ],
+  }))
 
   return (
     <Animated.View

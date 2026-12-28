@@ -11,13 +11,21 @@ type Props = {
   footer?: ReactNode
   /** 스크롤 영역 여백을 바꿀 때 지정 (기본값 'px-5 pt-6 pb-8'을 대신한다) */
   contentClassName?: string
+  /** false 면 스크롤을 잠근다 (화면 안에서 사진을 끄는 동안 등) */
+  scrollEnabled?: boolean
 }
 
 /**
  * 헤더 + 스크롤되는 입력 폼 + 하단 고정 버튼.
  * Figma 기준: 폼 좌우 20, 첫 입력칸은 헤더 아래 24, 하단 버튼 좌우 30·아래 36.
  */
-export function FormScreen({ title, children, footer, contentClassName }: Props) {
+export function FormScreen({
+  title,
+  children,
+  footer,
+  contentClassName,
+  scrollEnabled = true,
+}: Props) {
   const { bottom } = useSafeAreaInsets()
 
   return (
@@ -31,6 +39,7 @@ export function FormScreen({ title, children, footer, contentClassName }: Props)
           className="flex-1"
           contentContainerClassName={contentClassName ?? 'px-5 pt-6 pb-8'}
           keyboardShouldPersistTaps="handled"
+          scrollEnabled={scrollEnabled}
         >
           {children}
         </ScrollView>

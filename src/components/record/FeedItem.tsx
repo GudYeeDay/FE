@@ -2,8 +2,9 @@ import { useRef, type ComponentRef } from 'react'
 import { Image, Pressable, View, useWindowDimensions } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
-import { CloseCircleIcon, MoreHorizontalIcon, TitleBarIcon } from '@/components/icons'
+import { CloseCircleIcon, MoreHorizontalIcon } from '@/components/icons'
 import { AvatarInitial } from '@/components/ui/AvatarInitial'
+import { TitleBar } from '@/components/ui/TitleBar'
 import type { MissionRecord } from '@/features/record/types'
 import { formatDotDate } from '@/lib/date'
 import { cn } from '@/lib/cn'
@@ -87,7 +88,7 @@ export function FeedItem({ record, nickname, isCover, onPressCover, onPressMore,
 
       <View className="mt-[13px] flex-row items-center gap-3 px-6 py-2.5">
         {/* Figma: 제목(en-16) 옆에 맞춘 빨간 세로 막대 */}
-        <TitleBarIcon width={2} height={16} />
+        <TitleBar />
         <Text className="flex-1 font-en-medium text-en-16 text-ink">{record.title}</Text>
       </View>
       <Text className="px-5 font-en text-en-14 text-ink">{record.body}</Text>

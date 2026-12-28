@@ -7,9 +7,9 @@ import { Text } from '@/components/ui/Text'
 import { errorText } from '@/api/http'
 import { Button, Header } from '@/components'
 import { DeleteArchiveDialog } from '@/components/archive/DeleteArchiveDialog'
-import { TitleBarIcon } from '@/components/icons'
 import { MissionStarted } from '@/components/mission/MissionStarted'
 import { Dialog } from '@/components/ui/Dialog'
+import { TitleBar } from '@/components/ui/TitleBar'
 import { useBookmark, useStartBookmark } from '@/features/archive/api'
 import { isAlreadyInProgress, useActiveMission } from '@/features/mission/api'
 import type { ArchiveItem, ArchiveStatus } from '@/features/mission/types'
@@ -92,7 +92,7 @@ export default function ArchiveMissionScreen() {
       <Header title={title} align="center" />
       <View className="flex-1 px-5 pt-4">
         <View className="flex-row items-center gap-3 rounded-lg border border-line px-4 py-2.5">
-          <TitleBarIcon width={2} height={14} />
+          <TitleBar />
           <Text className="font-en text-en-14 text-ink-soft">
             {formatMonthDay(item.date, '. ')}에 {done ? '완료함' : '저장함'}
           </Text>
