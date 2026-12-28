@@ -1,6 +1,18 @@
-import type { ReactNode } from 'react'
-import { Image, Pressable, ScrollView, View } from 'react-native'
+import { useCallback, type ReactNode } from 'react'
+import { Image, Pressable, useWindowDimensions, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import { useFocusEffect } from 'expo-router'
+import Animated, {
+  cancelAnimation,
+  Easing,
+  scrollTo,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated'
 
 import { Text } from '@/components/ui/Text'
 import { PlusIcon } from '@/components/icons'
@@ -13,6 +25,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const TILE_WIDTH = 90
 const TILE_HEIGHT = 120
 const TILE_GAP = 4
+const SIDE_PADDING = 20
+/** 홈에 들어온 뒤 잠깐 멈췄다가 오늘 칸까지 넘어가는 시간 */
+const REVEAL_DELAY_MS = 450
+const REVEAL_MS = 700
 
 /** "2026-11-02" → [11, 2] */
 function monthDay(iso: string) {
@@ -34,10 +50,68 @@ function todayIso() {
 }
 
 /**
+ * 화면에 들어올 때 오늘의 + 칸이 가려져 있으면 띠를 넘겨서 보여 준다.
+ * 칸이 화면 가운데에 오게 하되 띠의 양 끝은 넘지 않는다. 이미 다 보이면 움직이지 않고, 손을 대면 바로 멈춘다
+ */
+function useRevealTile(index: number, count: number) {
+  const { width } = useWindowDimensions()
+  const ref = useAnimatedRef<Animated.ScrollView>()
+  /** 지금 스크롤 위치 */
+  const offset = useSharedValue(0)
+  /** 넘어가는 동안의 목표 위치. 움직이지 않을 때는 null */
+  const reveal = useSharedValue<number | null>(null)
+
+  useAnimatedReaction(
+    () => reveal.get(),
+    (x) => {
+      if (x !== null) scrollTo(ref, x, 0, false)
+    },
+  )
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      offset.set(e.contentOffset.x)
+    },
+    onBeginDrag: () => {
+      cancelAnimation(reveal)
+      reveal.set(null)
+    },
+  })
+
+  useFocusEffect(
+    useCallback(() => {
+      if (index < 0) return
+      const left = SIDE_PADDING + index * (TILE_WIDTH + TILE_GAP)
+      const from = offset.get()
+      if (left >= from && left + TILE_WIDTH <= from + width) return
+
+      const contentWidth = SIDE_PADDING * 2 + count * TILE_WIDTH + (count - 1) * TILE_GAP
+      const centered = left + TILE_WIDTH / 2 - width / 2
+      const target = Math.min(Math.max(centered, 0), Math.max(contentWidth - width, 0))
+
+      reveal.set(from)
+      reveal.set(
+        withDelay(
+          REVEAL_DELAY_MS,
+          withTiming(target, { duration: REVEAL_MS, easing: Easing.inOut(Easing.cubic) }),
+        ),
+      )
+      return () => {
+        cancelAnimation(reveal)
+        reveal.set(null)
+      }
+    }, [index, count, width, offset, reveal]),
+  )
+
+  return { ref, onScroll }
+}
+
+/**
  * Figma: 홈 이번 주 띠(Field 1·2·3). 월~일 7칸, 칸 90x120 간격 4, 양 끝만 둥글게.
  * - 사진 있는 날: 사진 + 아래로 어두워지는 그라데이션 + 흰 요일
  * - 사진 없는 오늘: 회색 칸 가운데 + (누르면 미션 시작)
  * - 사진 없는 나머지 날: 회색 칸에 월 / 일 / 요일
+ * 오늘의 + 칸이 화면 밖이면 들어올 때 그쪽으로 넘어간다
  */
 export function WeekStrip({
   week,
@@ -56,6 +130,10 @@ export function WeekStrip({
   const first = week[0]?.date
   const last = week[week.length - 1]?.date
   const today = todayIso()
+  const { ref, onScroll } = useRevealTile(
+    week.findIndex((day) => day.date === today && !day.photo),
+    week.length,
+  )
 
   return (
     <View>
@@ -74,12 +152,14 @@ export function WeekStrip({
         )}
         {headerRight}
       </View>
-      <ScrollView
+      <Animated.ScrollView
+        ref={ref}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="mt-[13.7px]"
-        contentContainerClassName="px-[20px]"
-        contentContainerStyle={{ gap: TILE_GAP }}
+        style={{ marginTop: 13.7 }}
+        contentContainerStyle={{ gap: TILE_GAP, paddingHorizontal: SIDE_PADDING }}
       >
         {week.map((day, i) => {
           const label = DAY_LABELS[i]
@@ -149,7 +229,7 @@ export function WeekStrip({
             </View>
           )
         })}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   )
 }
