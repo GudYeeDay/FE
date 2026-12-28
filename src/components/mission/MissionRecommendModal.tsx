@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Modal, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
+import Animated from 'react-native-reanimated'
 
 import { Text } from '@/components/ui/Text'
 import { BookmarkFilledIcon, RefreshIcon } from '@/components/icons'
@@ -21,13 +22,15 @@ import {
 import type { Mission } from '@/features/mission/types'
 import { colors } from '@/theme'
 import { MissionCarousel } from './MissionCarousel'
-import { MissionFan } from './MissionFan'
+import { MissionFan, type FanSnapshot } from './MissionFan'
 import { MissionStarted } from './MissionStarted'
 
 /** Figma 오버레이 색 (Ink 70%) */
 const DIM_COLOR = 'rgba(28, 28, 26, 0.7)'
 /** 펼침 ↔ 선택 화면이 바뀌어도 카드 중심이 같은 자리에 오도록 카드 영역 높이를 고정 */
 const CARD_AREA_HEIGHT = 330
+/** 제목과 '다른 미션 보기'가 서로 바뀔 때 */
+const FADE = { transitionProperty: 'opacity', transitionDuration: 220 } as const
 
 /**
  * 미션 추천 흐름 (Figma 미션 추천 8개 프레임 + 프로토타입 연결)
@@ -37,7 +40,8 @@ const CARD_AREA_HEIGHT = 330
  */
 type Step =
   | { type: 'fan' }
-  | { type: 'focus'; index: number }
+  // from: 펼침 화면에서 막 골랐을 때만 있다. 상세에서 돌아올 때는 움직임 없이 바로 보인다
+  | { type: 'focus'; index: number; from?: FanSnapshot }
   | { type: 'detail'; mission: Mission; focusIndex: number }
   | { type: 'blocked' }
   | { type: 'started'; mission: Mission }
@@ -151,7 +155,9 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
           />
           <View className="flex-1 px-5 pt-6">
             <Text className="font-ko-bold text-ko-20 text-ink">{step.mission.title}</Text>
-            <Text className="mt-4 font-en text-en-14 text-[#AFAFAF]">{step.mission.description}</Text>
+            <Text className="mt-4 font-en text-en-14 text-[#AFAFAF]">
+              {step.mission.description}
+            </Text>
           </View>
           <View className="items-center px-[30px] pb-[38px]">
             <Button disabled={startMission.isPending} onPress={() => start(step.mission)}>
@@ -198,13 +204,13 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
         ) : (
           <View className="w-full items-center" pointerEvents="box-none">
             {/* 제목은 펼침 화면에서만. 자리는 유지해서 카드가 위아래로 튀지 않게 한다 */}
-            <Text
-              className="mb-6 font-ko-bold text-ko-20 text-bg"
-              style={{ opacity: step.type === 'fan' ? 1 : 0 }}
+            <Animated.View
+              style={[{ opacity: step.type === 'fan' ? 1 : 0 }, FADE]}
               accessibilityElementsHidden={step.type !== 'fan'}
+              pointerEvents="none"
             >
-              미션을 선택해보세요
-            </Text>
+              <Text className="mb-6 font-ko-bold text-ko-20 text-bg">미션을 선택해보세요</Text>
+            </Animated.View>
 
             <View style={{ height: CARD_AREA_HEIGHT, width: '100%' }} className="justify-center">
               {isFetching || (isPending && !isError) ? (
@@ -218,7 +224,7 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
                   key={dataUpdatedAt}
                   missions={missions}
                   savedIds={savedIds}
-                  onSelect={(index) => setStep({ type: 'focus', index })}
+                  onSelect={(index, from) => setStep({ type: 'focus', index, from })}
                 />
               ) : (
                 <MissionCarousel
@@ -227,22 +233,24 @@ export function MissionRecommendModal({ visible, onClose }: Props) {
                   onToggleSaved={toggleSaved}
                   onStart={openDetail}
                   initialIndex={step.index}
+                  enterFrom={step.from}
                 />
               )}
             </View>
 
             {/* "다른 미션 보기"는 카드를 고른 뒤(focus)에만 보인다 */}
-            <Pressable
-              accessibilityRole="button"
-              disabled={isFetching || step.type !== 'focus'}
-              onPress={showOtherMissions}
-              hitSlop={10}
-              className="mt-2.5 flex-row items-end gap-1 active:opacity-70"
-              style={{ opacity: step.type === 'focus' ? 1 : 0 }}
-            >
-              <RefreshIcon width={16} height={16} color={colors.bg} />
-              <Text className="font-ko-medium text-ko-14 text-bg">다른 미션 보기</Text>
-            </Pressable>
+            <Animated.View style={[{ opacity: step.type === 'focus' ? 1 : 0 }, FADE]}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={isFetching || step.type !== 'focus'}
+                onPress={showOtherMissions}
+                hitSlop={10}
+                className="mt-2.5 flex-row items-end gap-1 active:opacity-70"
+              >
+                <RefreshIcon width={16} height={16} color={colors.bg} />
+                <Text className="font-ko-medium text-ko-14 text-bg">다른 미션 보기</Text>
+              </Pressable>
+            </Animated.View>
           </View>
         )}
 

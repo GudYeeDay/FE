@@ -7,28 +7,39 @@ import Animated, {
   useSharedValue,
   withDelay,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated'
 
 import type { Mission } from '@/features/mission/types'
 import { MISSION_CARD_HEIGHT, MISSION_CARD_WIDTH, MissionCard } from './MissionCard'
 
 /** Figma Card-S: Card-L 을 160/192 로 줄인 크기 */
-const FAN_SCALE = 160 / 192
+export const FAN_SCALE = 160 / 192
 /** 부채꼴 배치 (Figma 미션 추천 첫 화면 3:216): 양옆 카드는 가운데에서 ±129, 11 아래, ±9도 */
-const FAN_OFFSET_X = 129
-const FAN_OFFSET_Y = 11
-const FAN_ROTATE_DEG = 9
+export const FAN_OFFSET_X = 129
+export const FAN_OFFSET_Y = 11
+export const FAN_ROTATE_DEG = 9
 /** 가운데에 한 장처럼 겹쳐 나타나는 시간 → 잠깐 멈춤 → 양옆으로 펼쳐지는 시간 */
 const APPEAR_MS = 260
 const HOLD_MS = 140
 const SPREAD_MS = 560
 /** 나타날 때 시작 크기 (제 크기 대비) */
 const APPEAR_FROM_SCALE = 0.9
+/** 누르고 있는 동안의 크기 (제 크기 대비) */
+const PRESSED_SCALE = 0.96
+
+/** 카드를 고른 순간의 모습. 캐러셀이 여기서부터 이어서 움직인다 */
+export type FanSnapshot = {
+  /** 펼쳐진 정도. 0 이면 가운데 겹침, 1 이면 다 펼쳐짐 */
+  spread: number
+  /** 고른 카드가 눌려 있던 크기 */
+  pressScale: number
+}
 
 type Props = {
   missions: Mission[]
   savedIds: ReadonlySet<number>
-  onSelect: (index: number) => void
+  onSelect: (index: number, from: FanSnapshot) => void
 }
 
 /**
@@ -38,11 +49,18 @@ type Props = {
 export function MissionFan({ missions, savedIds, onSelect }: Props) {
   const reduceMotion = useReducedMotion()
   const appear = useSharedValue(reduceMotion ? 1 : 0)
+  // 0 → 1 로 진행하면서 가운데에서 제자리로 펼쳐진다
+  const spread = useSharedValue(reduceMotion ? 1 : 0)
 
   useEffect(() => {
     if (reduceMotion) return
     appear.value = withTiming(1, { duration: APPEAR_MS, easing: Easing.out(Easing.cubic) })
-  }, [appear, reduceMotion])
+    spread.value = withDelay(
+      APPEAR_MS + HOLD_MS,
+      // 살짝 더 벌어졌다가 제자리로 돌아온다
+      withTiming(1, { duration: SPREAD_MS, easing: Easing.out(Easing.back(1.2)) }),
+    )
+  }, [appear, spread, reduceMotion])
 
   // 카드마다 투명도를 주면 겹친 카드의 글자가 비쳐서, 묶음 전체를 한 장처럼 나타나게 한다
   const appearStyle = useAnimatedStyle(() => ({
@@ -60,7 +78,8 @@ export function MissionFan({ missions, savedIds, onSelect }: Props) {
           key={mission.id}
           index={index}
           count={missions.length}
-          onPress={() => onSelect(index)}
+          spread={spread}
+          onSelect={(from) => onSelect(index, from)}
           accessibilityLabel={`${mission.title} 미션 고르기`}
         >
           <MissionCard
@@ -80,40 +99,31 @@ export function MissionFan({ missions, savedIds, onSelect }: Props) {
 function FanCard({
   index,
   count,
-  onPress,
+  spread,
+  onSelect,
   accessibilityLabel,
   children,
 }: {
   index: number
   count: number
-  onPress: () => void
+  spread: SharedValue<number>
+  onSelect: (from: FanSnapshot) => void
   accessibilityLabel: string
   children: React.ReactNode
 }) {
-  const reduceMotion = useReducedMotion()
   const position = index - (count - 1) / 2 // -1, 0, 1
   const targetX = position * FAN_OFFSET_X
   const targetY = Math.abs(position) * FAN_OFFSET_Y
   const targetRotate = position * FAN_ROTATE_DEG
 
-  // 0 → 1 로 진행하면서 가운데에서 제자리로 펼쳐진다
-  const spread = useSharedValue(reduceMotion ? 1 : 0)
-
-  useEffect(() => {
-    if (reduceMotion) return
-    spread.value = withDelay(
-      APPEAR_MS + HOLD_MS,
-      // 살짝 더 벌어졌다가 제자리로 돌아온다
-      withTiming(1, { duration: SPREAD_MS, easing: Easing.out(Easing.back(1.2)) }),
-    )
-  }, [spread, reduceMotion])
+  const press = useSharedValue(1)
 
   const style = useAnimatedStyle(() => ({
     transform: [
       { translateX: targetX * spread.value },
       { translateY: targetY * spread.value },
       { rotate: `${targetRotate * spread.value}deg` },
-      { scale: FAN_SCALE },
+      { scale: FAN_SCALE * press.value },
     ],
   }))
 
@@ -132,8 +142,14 @@ function FanCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-        className="flex-1 active:opacity-90"
+        onPressIn={() => {
+          press.value = withTiming(PRESSED_SCALE, { duration: 90 })
+        }}
+        onPressOut={() => {
+          press.value = withTiming(1, { duration: 140 })
+        }}
+        onPress={() => onSelect({ spread: spread.value, pressScale: press.value })}
+        className="flex-1"
       >
         <View pointerEvents="none" className="flex-1">
           {children}
