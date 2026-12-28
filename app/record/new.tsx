@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { Text, TextInput } from '@/components/ui/Text'
 import { Button, Header } from '@/components'
 import { FormScreen } from '@/components/auth/FormScreen'
-import { LocationIcon, PlusLineIcon, TitleBarIcon } from '@/components/icons'
+import { LocationIcon, PlusLineIcon } from '@/components/icons'
 import {
   PHOTO_FRAME_HEIGHT,
   PHOTO_FRAME_WIDTH,
@@ -15,6 +15,7 @@ import {
   type PhotoCropHandle,
 } from '@/components/record/PhotoCropFrame'
 import { LocationSheet } from '@/components/record/LocationSheet'
+import { TitleBar } from '@/components/ui/TitleBar'
 import { errorText } from '@/api/http'
 import { useActiveMission } from '@/features/mission/api'
 import { useCreateRecord, useRecord, useUpdateRecord } from '@/features/record/api'
@@ -190,7 +191,7 @@ function RecordForm({
       </View>
 
       <View className="mt-[18px] h-9 flex-row items-center gap-3 pl-2 pr-4">
-        <TitleBarIcon width={2} height={12} />
+        <TitleBar />
         <Text className="flex-1 font-en text-en-14 text-ink" numberOfLines={1}>
           {missionTitle}
         </Text>
