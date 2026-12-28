@@ -60,12 +60,13 @@ export function WeekStrip({
   return (
     <View>
       {/*
-        Figma(홈 - 1차 QA 변경 ver): 날짜 범위(en cap, 가운데 147.5)와 '총 N 일 기록'(num 12, 위 134)이 한 줄.
-        기록 일수가 날짜보다 6px 위에서 시작하고, 띠는 날짜 아래 12px.
+        Figma(홈 - 2차 변경 ver): 날짜 범위(en cap, 137~152)와 '총 N 일 기록'(num 12)이 한 줄, 띠는 날짜 아래 15 (167).
+        시안에서는 기록 일수가 1.5 위에 있지만 같은 줄로 보이게 세로 가운데를 맞춘다.
+        기록 일수는 늦게 나타나므로 줄 높이를 고정해서 아래 내용이 밀리지 않게 한다
       */}
-      <View className="flex-row items-start justify-between pl-5 pr-[11px]">
+      <View className="h-[17.6px] flex-row items-center justify-between pl-[20px] pr-[11px]">
         {first && last ? (
-          <Text className="mt-[6px] font-en-medium text-en-12 text-ink-soft">
+          <Text className="font-en-medium text-en-12 text-ink-soft">
             {formatDay(first)} - {formatDay(last)}
           </Text>
         ) : (
@@ -76,8 +77,8 @@ export function WeekStrip({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="mt-[12px]"
-        contentContainerClassName="px-5"
+        className="mt-[13.7px]"
+        contentContainerClassName="px-[20px]"
         contentContainerStyle={{ gap: TILE_GAP }}
       >
         {week.map((day, i) => {
@@ -85,8 +86,8 @@ export function WeekStrip({
           const isToday = day.date === today
           const tileClass = cn(
             'overflow-hidden',
-            i === 0 && 'rounded-l-2xl',
-            i === week.length - 1 && 'rounded-r-2xl',
+            i === 0 && 'rounded-l-[16px]',
+            i === week.length - 1 && 'rounded-r-[16px]',
           )
           const size = { width: TILE_WIDTH, height: TILE_HEIGHT }
 
